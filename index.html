@@ -23,6 +23,35 @@
         flex: 1;
       }
     </style>
+    <style id="resume-link-style">
+      #resume-link {
+        flex: 0 0 auto;
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+        font-size: 12px;
+        line-height: 1.7;
+        letter-spacing: 0.6px;
+        color: #0e0e0e;
+        text-decoration: none;
+        border: 1px solid #0e0e0e;
+        padding: 1px 7px;
+        white-space: nowrap;
+        background: transparent;
+        transition: background 0.15s ease;
+      }
+      #resume-link:hover {
+        background: #d6ff3f;
+      }
+      #resume-link ~ div {
+        flex-shrink: 0;
+      }
+      @media (max-width: 640px) {
+        #resume-link {
+          font-size: 11px;
+          align-self: flex-start;
+          margin: -16px 0 14px 0;
+        }
+      }
+    </style>
   <link rel="icon" href="/favicon.ico"/></head>
 
   <body>
@@ -31,5 +60,57 @@
     <!-- The root element for your Expo app. -->
     <div id="root"></div>
   <script src="/_expo/static/js/web/index-21e14dd5876a298e8dbb94966265aef0.js" defer></script>
+  <script>
+    // Resume link: sits in the hero header row on desktop, on its own line under it on narrow screens.
+    (function () {
+      var ID = "resume-link";
+      var HREF = "/Krishna_Sharma_Resume.pdf";
+      function findRow() {
+        var rows = document.querySelectorAll("div");
+        for (var i = 0; i < rows.length; i++) {
+          var kids = rows[i].children;
+          if (kids.length < 2) continue;
+          var first = (kids[0].textContent || "").trim();
+          var last = (kids[kids.length - 1].textContent || "").trim();
+          if (first === "portfolio.exe" && last === "jammu, j&k, india") return rows[i];
+        }
+        return null;
+      }
+      function place() {
+        var row = findRow();
+        if (!row) return;
+        var a = document.getElementById(ID);
+        if (!a) {
+          a = document.createElement("a");
+          a.id = ID;
+          a.href = HREF;
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.textContent = "resume.pdf \u2197";
+        }
+        if (window.innerWidth <= 640) {
+          if (a.parentElement !== row.parentElement || a.previousElementSibling !== row) {
+            row.parentElement.insertBefore(a, row.nextSibling);
+          }
+        } else if (a.parentElement !== row) {
+          row.insertBefore(a, row.children[1]);
+        }
+      }
+      function start() {
+        place();
+        var root = document.getElementById("root");
+        if (root && window.MutationObserver) {
+          new MutationObserver(place).observe(root, { childList: true, subtree: true });
+        }
+        window.addEventListener("resize", place);
+        setInterval(place, 2000);
+      }
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", start);
+      } else {
+        start();
+      }
+    })();
+  </script>
 </body>
 </html>
